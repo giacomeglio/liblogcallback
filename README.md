@@ -23,7 +23,7 @@ android {
 }
 
 dependencies {
-    implementation 'com.github.giacomeglio:liblogcallback:1.0'
+    implementation 'com.github.giacomeglio:liblogcallback:v1.0'
 }
 ```
 
