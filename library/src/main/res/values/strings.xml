@@ -1,0 +1,7 @@
+<resources>
+    <string name="lib_name">JNI Log callback</string>
+    <string name="action_search">Search</string>
+    <string name="action_spinner">Spinner</string>
+    <string name="action_log">Log</string>
+    <string name="action_time">Time Picker</string>
+</resources>
