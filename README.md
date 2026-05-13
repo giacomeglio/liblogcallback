@@ -11,19 +11,25 @@ Extremely useful for testers and users, who can report any anomalies by exportin
 
 ### How to download and Install
 
-Add the following to your `.gradle` files:
+Add the following to your `settings.gradle.kts` and `build.gradle.kts` files:
 
-```groovy
-repositories {
-    maven { url 'https://jitpack.io' }
+```kotlin
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
 }
+```
 
+```kotlin
 android {
-    compileSdk 36 // 30 or later
+    compileSdk = 36 // 30 or later
 }
 
 dependencies {
-    implementation 'com.github.giacomeglio:liblogcallback:v1.0'
+    implementation("com.github.giacomeglio:liblogcallback:v1.1")
 }
 ```
 

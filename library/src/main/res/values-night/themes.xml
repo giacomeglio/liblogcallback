@@ -1,4 +1,0 @@
-<resources>
-
-    <style name="Base.Theme.JNILogCallback" parent="Theme.AppCompat.DayNight.NoActionBar" />
-</resources>

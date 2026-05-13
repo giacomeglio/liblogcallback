@@ -42,6 +42,7 @@ public class LogSingleton {
     private RandomAccessFile raf;
     private RandomAccessFile rafex;
     private File dir;
+    private boolean done;
     private LogViewListener mLogViewListener;
 
     public static LogSingleton getInstance() {
@@ -79,8 +80,9 @@ public class LogSingleton {
 
             private void writeEx(StringWriter stackTrace) {
                 try {
-                    String string = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(new Date()) + " " + pid + " E AndroidRuntime FATAL EXCEPTION: main" + '\n' + stackTrace + '\n';
-                    rafex.write(string.getBytes(StandardCharsets.UTF_8));
+                    String string = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(new Date()) + " " + pid + " E AndroidRuntime FATAL EXCEPTION: main" + '\n' + "Process: " + context.getPackageName() + ", PID: " + pid + '\n' + stackTrace + '\n';
+                    byte[] arb = string.getBytes(StandardCharsets.UTF_8);
+                    rafex.write(arb);
                 } catch (IOException ignored) {
                 }
             }
@@ -149,6 +151,7 @@ public class LogSingleton {
             File filex = new File(dir, "exception.txt");
             rafex = new RandomAccessFile(filex, "rw");
             rafex.seek(rafex.length());
+            done = true;
         } catch (IOException ignored) {
         }
     }
@@ -171,29 +174,31 @@ public class LogSingleton {
 
     @Keep
     private void updateLog(String[] logArray) throws JSONException, IllegalAccessException, IOException {
-        JSONObject jobject = new JSONObject();
-        jobject.put("time", new Date().getTime());
-        jobject.put("pid", pid);
-        jobject.put("priority", logArray[0]);
-        jobject.put("tag", logArray[1].isEmpty() ? "<no-tag>" : logArray[1]);
-        jobject.put("msg", logArray[2]);
-        MyLog model = (MyLog) toBean(jobject, new MyLog());
-        byte[] arb = model.toString().getBytes(StandardCharsets.UTF_8);
-        length += arb.length;
-        if (length > limit) {
-            length = 0;
-            String s = file.getName();
-            int beginIndex = s.indexOf('_') + 1;
-            int endIndex = s.indexOf('.');
-            int n = Integer.parseInt(s.substring(beginIndex, endIndex));
-            String child = s.substring(0, beginIndex) + (n + 1) + s.substring(endIndex);
-            file = new File(dir, child);
-            raf = new RandomAccessFile(file, "rw");
-        }
-        raf.write(arb);
-        queue.add(0, model);
-        if (mLogViewListener != null) {
-            mLogViewListener.onLogView(model);
+        if (done) {
+            JSONObject jobject = new JSONObject();
+            jobject.put("time", new Date().getTime());
+            jobject.put("pid", pid);
+            jobject.put("priority", logArray[0]);
+            jobject.put("tag", logArray[1].isEmpty() ? "<no-tag>" : logArray[1]);
+            jobject.put("msg", logArray[2]);
+            MyLog model = (MyLog) toBean(jobject, new MyLog());
+            byte[] arb = (model + "\n").getBytes(StandardCharsets.UTF_8);
+            length += arb.length;
+            if (length > limit) {
+                length = 0;
+                String s = file.getName();
+                int beginIndex = s.indexOf('_') + 1;
+                int endIndex = s.indexOf('.');
+                int n = Integer.parseInt(s.substring(beginIndex, endIndex));
+                String child = s.substring(0, beginIndex) + (n + 1) + s.substring(endIndex);
+                file = new File(dir, child);
+                raf = new RandomAccessFile(file, "rw");
+            }
+            raf.write(arb);
+            queue.add(0, model);
+            if (mLogViewListener != null) {
+                mLogViewListener.onLogView(model);
+            }
         }
     }
 
@@ -204,7 +209,8 @@ public class LogSingleton {
     /**
      * Set the new minimum priority for logging
      *
-     * @param priorityChar May be {D - Debug}, {I - Informational}, {W - Warning}, {E - Error}, {S - Silent}
+     * @param priorityChar May be {D - Debug}, {I - Informational}, {W - Warning}, {E - Error}, {A - Assert}, {S - Silent}
+     *                     or other for Verbose logging (should not be used for a release apk).
      */
     @Keep
     @RequiresApi(api = Build.VERSION_CODES.R)

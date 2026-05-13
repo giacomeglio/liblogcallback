@@ -80,21 +80,21 @@ public class LogActivity extends AppCompatActivity {
                 MyLog model = queue.get(i);
                 updateLog(model);
             }
-            long currentTime = queue.get(0).getTime();
-            singleton.addLogViewListener(new LogSingleton.LogViewListener() {
-                @Override
-                public void onLogView(MyLog model) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (model.getTime() > currentTime) {
-                                updateLog(model);
-                            }
-                        }
-                    });
-                }
-            });
         }
+        long currentTime = queue.isEmpty() ? System.currentTimeMillis() : queue.get(0).getTime();
+        singleton.addLogViewListener(new LogSingleton.LogViewListener() {
+            @Override
+            public void onLogView(MyLog model) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (model.getTime() > currentTime) {
+                            updateLog(model);
+                        }
+                    }
+                });
+            }
+        });
     }
 
     @Override
@@ -176,8 +176,8 @@ public class LogActivity extends AppCompatActivity {
     private ArrayAdapter<String> getStringArrayAdapter() {
         int minimumPriority = singleton.getMinimumPriority();
         List<String> items = new ArrayList<>();
-        String[] strings = {"DEBUG", "INFO", "WARN", "ERROR"};
-        items.addAll(Arrays.asList(strings).subList(minimumPriority == 1 ? 0 : minimumPriority - 3, strings.length));
+        String[] strings = {"VERBOSE", "DEBUG", "INFO", "WARN", "ERROR", "ASSERT"};
+        items.addAll(Arrays.asList(strings).subList(minimumPriority == 1 ? 0 : minimumPriority - 2, strings.length));
         if (items.size() > 1) {
             items.add(0, "\rALL");
         }

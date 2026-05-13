@@ -1,8 +1,8 @@
 #include <android/log.h>
 #include <jni.h>
 #include <pthread.h>
-#include <cassert>
 #include <cstring>
+#include <cctype>
 
 static const char *kTAG = "jniCallback";
 #define LOGI(...) \
@@ -20,48 +20,55 @@ typedef struct jni_context {
 } JniContext;
 JniContext g_ctx;
 
-void sendJavaMsg(JNIEnv *env, jobject instance, jmethodID func, const char *logArray[], int size) {
-    jclass stringClass = env->FindClass("java/lang/String");
-    jobjectArray jArray = env->NewObjectArray(size, stringClass, nullptr);
-    for (int i = 0; i < size; i++) {
-        jstring jStr = env->NewStringUTF(logArray[i]);
-        env->SetObjectArrayElement(jArray, i, jStr);
-        env->DeleteLocalRef(jStr);
-    }
-    env->CallVoidMethod(instance, func, jArray);
-}
+struct log_lambda {
+    explicit log_lambda(const struct __android_log_message *log_message) : log_message(
+            log_message) {}
 
-void sendFunc(const struct __android_log_message *log_message) {
-    JNIEnv *env;
-    g_ctx.javaVM->GetEnv((void **) &env, JNI_VERSION_1_6);
+    void operator()() const {
+        JNIEnv *env;
+        g_ctx.javaVM->GetEnv((void **) &env, JNI_VERSION_1_6);
+        const char *priorityString;
+        int priority = log_message->priority;
+        if (priority == ANDROID_LOG_FATAL) {
+            if (log_message->file != nullptr) {
+                g_ctx.javaVM->DetachCurrentThread();
+            }
+        }
+        switch (priority) {
+            case ANDROID_LOG_VERBOSE:
+                priorityString = "V";
+                break;
+            case ANDROID_LOG_DEBUG:
+                priorityString = "D";
+                break;
+            case ANDROID_LOG_INFO:
+                priorityString = "I";
+                break;
+            case ANDROID_LOG_WARN:
+                priorityString = "W";
+                break;
+            case ANDROID_LOG_ERROR:
+                priorityString = "E";
+                break;
+            default:
+                priorityString = "A";
+        }
+        const char *tagString = log_message->tag;
+        const char *msgString = log_message->message;
+        const char *logArray[] = {priorityString, tagString, msgString};
+        int size = sizeof(logArray) / sizeof(logArray[0]);
+        jclass stringClass = env->FindClass("java/lang/String");
+        jobjectArray jArray = env->NewObjectArray(size, stringClass, nullptr);
+        for (int i = 0; i < size; i++) {
+            jstring jStr = env->NewStringUTF(logArray[i]);
+            env->SetObjectArrayElement(jArray, i, jStr);
+            env->DeleteLocalRef(jStr);
+        }
+        env->CallVoidMethod(g_ctx.jniSingletonObj, g_ctx.jniMethodID, jArray);
+    }
 
-    const char *priorityString;
-    int priority = log_message->priority;
-    if (priority == ANDROID_LOG_FATAL) {
-        g_ctx.javaVM->DetachCurrentThread();
-    }
-    switch (priority) {
-        case ANDROID_LOG_DEBUG:
-            priorityString = "D";
-            break;
-        case ANDROID_LOG_INFO:
-            priorityString = "I";
-            break;
-        case ANDROID_LOG_WARN:
-            priorityString = "W";
-            break;
-        case ANDROID_LOG_ERROR:
-            priorityString = "E";
-            break;
-        default:
-            priorityString = "V";
-    }
-    const char *tagString = log_message->tag;
-    const char *msgString = log_message->message;
-    const char *logArray[] = {priorityString, tagString, msgString};
-    int size = sizeof(logArray) / sizeof(logArray[0]);
-    sendJavaMsg(env, g_ctx.jniSingletonObj, g_ctx.jniMethodID, logArray, size);
-}
+    const struct __android_log_message *log_message;
+};
 
 void *SetLogger(void *context) {
     JniContext *pctx = &g_ctx;
@@ -79,8 +86,9 @@ void *SetLogger(void *context) {
     g_ctx.jniMethodID = env->GetMethodID(pctx->jniSingletonClz, "updateLog",
                                          "([Ljava/lang/String;)V");
 
-    __android_log_set_logger(
-            [](const struct __android_log_message *log_message) { sendFunc(log_message); });
+    __android_log_set_logger([](const struct __android_log_message *log_message) {
+        log_lambda(log_message).operator()();
+    });
 
     return context;
 }
@@ -97,16 +105,16 @@ void StartLogger(JNIEnv *env, jobject instance) {
     g_ctx.jniSingletonObj = env->NewGlobalRef(instance);
 
     int result = pthread_create(&threadInfo_, &threadAttr_, SetLogger, &g_ctx);
-    assert(result == 0);
-
-    pthread_attr_destroy(&threadAttr_);
+    if (result == 0) {
+        pthread_attr_destroy(&threadAttr_);
+    }
 
     (void) result;
 }
 
 void SetMinimumPriority(JNIEnv *env, jobject instance, jchar priority_char) {
     int priority;
-    switch (priority_char) {
+    switch (toupper(priority_char)) {
         case 'D':
             priority = ANDROID_LOG_DEBUG;
             break;
@@ -118,6 +126,9 @@ void SetMinimumPriority(JNIEnv *env, jobject instance, jchar priority_char) {
             break;
         case 'E':
             priority = ANDROID_LOG_ERROR;
+            break;
+        case 'A':
+            priority = ANDROID_LOG_FATAL;
             break;
         case 'S':
             priority = ANDROID_LOG_SILENT;

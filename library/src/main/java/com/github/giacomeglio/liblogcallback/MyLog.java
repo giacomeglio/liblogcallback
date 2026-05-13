@@ -82,7 +82,7 @@ public class MyLog {
                 color = Color.parseColor("#F44336");
                 break;
             default:
-                color = Color.WHITE;
+                color = Color.parseColor("#B71C1C");
         }
         outputString.setSpan(new ForegroundColorSpan(color), 0, outputString.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         return outputString;
