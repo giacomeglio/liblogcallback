@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.github.giacomeglio.applogcallback"
+    namespace = "io.github.giacomeglio.applogcallback"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.github.giacomeglio.applogcallback"
+        applicationId = "io.github.giacomeglio.applogcallback"
         minSdk = 23
         targetSdk = 36
         versionCode = 1
@@ -41,7 +41,7 @@ android {
 
 dependencies {
     debugImplementation(project(":library"))
-    releaseImplementation("com.github.giacomeglio:liblogcallback:v1.1")
+    releaseImplementation("io.github.giacomeglio:liblogcallback:1.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -57,10 +57,4 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-}
-
-afterEvaluate {
-    tasks.named("preReleaseBuild") {
-        dependsOn(":library:publishToMavenLocal")
-    }
 }

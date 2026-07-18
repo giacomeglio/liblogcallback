@@ -1,8 +1,8 @@
-package com.github.giacomeglio.applogcallback
+package io.github.giacomeglio.applogcallback
 
 import android.app.Application
 import android.os.Build
-import com.github.giacomeglio.liblogcallback.LogSingleton
+import io.github.giacomeglio.liblogcallback.LogSingleton
 
 class MyApplication : Application() {
 

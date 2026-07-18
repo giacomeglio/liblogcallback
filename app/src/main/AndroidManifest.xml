@@ -2,10 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-sdk tools:overrideLibrary="com.github.giacomeglio.liblogcallback" />
+    <uses-sdk tools:overrideLibrary="io.github.giacomeglio.liblogcallback" />
 
     <application
-        android:name="com.github.giacomeglio.applogcallback.MyApplication"
+        android:name="io.github.giacomeglio.applogcallback.MyApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -13,7 +13,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppLogCallback">
         <activity
-            android:name="com.github.giacomeglio.applogcallback.MainActivity"
+            android:name="io.github.giacomeglio.applogcallback.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.AppLogCallback">
             <intent-filter>

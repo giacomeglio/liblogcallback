@@ -3,13 +3,13 @@
 
     <application>
         <activity
-            android:name="com.github.giacomeglio.liblogcallback.LogActivity"
+            android:name="io.github.giacomeglio.liblogcallback.LogActivity"
             android:exported="false"
             android:label="@string/lib_name"
             android:launchMode="standard"
             android:theme="@style/Theme.JNILogCallback" />
         <activity
-            android:name="com.github.giacomeglio.liblogcallback.ExceptionActivity"
+            android:name="io.github.giacomeglio.liblogcallback.ExceptionActivity"
             android:exported="false" />
     </application>
 

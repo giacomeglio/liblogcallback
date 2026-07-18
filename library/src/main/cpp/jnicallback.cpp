@@ -152,7 +152,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
         return JNI_ERR;
     }
 
-    jclass c = env->FindClass("com/github/giacomeglio/liblogcallback/LogSingleton");
+    jclass c = env->FindClass("io/github/giacomeglio/liblogcallback/LogSingleton");
     if (c == nullptr) return JNI_ERR;
 
     static const JNINativeMethod methods[] = {

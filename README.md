@@ -11,17 +11,7 @@ Extremely useful for testers and users, who can report any anomalies by exportin
 
 ### How to download and Install
 
-Add the following to your `settings.gradle.kts` and `build.gradle.kts` files:
-
-```kotlin
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        mavenCentral()
-        maven { url = uri("https://jitpack.io") }
-    }
-}
-```
+Add the following to your `build.gradle.kts` file:
 
 ```kotlin
 android {
@@ -29,7 +19,7 @@ android {
 }
 
 dependencies {
-    implementation("com.github.giacomeglio:liblogcallback:v1.1")
+    implementation("io.github.giacomeglio:liblogcallback:1.1")
 }
 ```
 
@@ -39,7 +29,7 @@ Another option is to simply clone this repo and import it into Android Studio as
 
 ```xml
 <manifest>
-    <uses-sdk tools:overrideLibrary="com.github.giacomeglio.liblogcallback" />
+    <uses-sdk tools:overrideLibrary="io.github.giacomeglio.liblogcallback" />
 </manifest>
 ```
 

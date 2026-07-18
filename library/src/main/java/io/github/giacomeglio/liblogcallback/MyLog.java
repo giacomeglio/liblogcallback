@@ -1,4 +1,4 @@
-package com.github.giacomeglio.liblogcallback;
+package io.github.giacomeglio.liblogcallback;
 
 import android.graphics.Color;
 import android.text.Spannable;

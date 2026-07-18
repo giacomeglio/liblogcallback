@@ -1,4 +1,4 @@
-package com.github.giacomeglio.applogcallback
+package io.github.giacomeglio.applogcallback
 
 import android.content.Intent
 import android.os.Build
@@ -52,9 +52,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import com.github.giacomeglio.applogcallback.ui.theme.MyApplicationTheme
-import com.github.giacomeglio.liblogcallback.LogActivity
-import com.github.giacomeglio.liblogcallback.LogSingleton
+import io.github.giacomeglio.applogcallback.ui.theme.MyApplicationTheme
+import io.github.giacomeglio.liblogcallback.LogActivity
+import io.github.giacomeglio.liblogcallback.LogSingleton
 
 class MainActivity : ComponentActivity() {
 
@@ -195,7 +195,7 @@ fun MinimalDropdownMenu() {
             DropdownMenuItem(
                 text = {
                     Text(
-                        text = stringResource(com.github.giacomeglio.liblogcallback.R.string.lib_name)
+                        text = stringResource(io.github.giacomeglio.liblogcallback.R.string.lib_name)
                     )
                 },
                 onClick = {

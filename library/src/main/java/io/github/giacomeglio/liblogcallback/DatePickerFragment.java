@@ -1,4 +1,4 @@
-package com.github.giacomeglio.liblogcallback;
+package io.github.giacomeglio.liblogcallback;
 
 import android.app.DatePickerDialog;
 import android.app.Dialog;

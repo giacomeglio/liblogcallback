@@ -1,4 +1,4 @@
-package com.github.giacomeglio.applogcallback.ui.theme
+package io.github.giacomeglio.applogcallback.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

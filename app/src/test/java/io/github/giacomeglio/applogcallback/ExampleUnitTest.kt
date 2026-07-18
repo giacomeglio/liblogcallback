@@ -1,4 +1,4 @@
-package com.github.giacomeglio.applogcallback
+package io.github.giacomeglio.applogcallback
 
 import org.junit.Test
 
